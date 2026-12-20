@@ -36,6 +36,7 @@
 		#:when-let
                 #:starts-with-subseq)
   (:export #:parse-set-cookie-header
+           #:parse-cookie-header
            #:write-cookie-header
            #:write-set-cookie-header
            #:cookie
@@ -216,6 +217,23 @@
           (main (ensure-cons cookies) stream)
           (with-output-to-string (s)
             (main (ensure-cons cookies) s))))))
+
+(defun parse-cookie-header (string)
+  "Parse STRING, the value of a request Cookie header, into a list of cookies.
+Only the name and value of each cookie are set. Order and duplicate names are kept,
+and values are not decoded. A pair without \"=\" or with an empty name is skipped."
+  (check-type string string)
+  (flet ((trim (part)
+           (string-trim '(#\Space #\Tab) part)))
+    (loop for start = 0 then (1+ end)
+          for end = (position #\; string :start start)
+          for pair = (subseq string start end)
+          for separator = (position #\= pair)
+          for name = (and separator (trim (subseq pair 0 separator)))
+          when (and name (plusp (length name)))
+            collect (make-cookie :name name
+                                 :value (trim (subseq pair (1+ separator))))
+          while end)))
 
 (defparameter +set-cookie-date-format+
   '(:short-weekday ", " (:day 2) #\space :short-month #\space (:year 4) #\space

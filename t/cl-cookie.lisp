@@ -6,6 +6,7 @@
 		#:timestamp=
 		#:parse-timestring)
   (:import-from #:cl-cookie
+                #:parse-cookie-header
 		#:expired-cookie-p
                 #:parse-cookie-date
                 #:match-cookie-path
@@ -123,6 +124,31 @@
   (ok (string= (write-cookie-header (list (make-cookie :name "SID" :value "31d4d96e407aad42")
 					  (make-cookie :name "lang" :value "en-US")))
 	       "SID=31d4d96e407aad42; lang=en-US")))
+
+(deftest parse-cookie-header
+  (flet ((pairs (string)
+           (mapcar (lambda (cookie)
+                     (cons (cookie-name cookie) (cookie-value cookie)))
+                   (parse-cookie-header string))))
+    (ok (equal (pairs "SID=31d4d96e407aad42; lang=en-US")
+               '(("SID" . "31d4d96e407aad42") ("lang" . "en-US")))
+        "pairs in the order of the header")
+    (ok (equal (pairs "a=1; b=2; a=3")
+               '(("a" . "1") ("b" . "2") ("a" . "3")))
+        "duplicate names")
+    (ok (equal (pairs "token=a=b==; q=%20+\"x\"")
+               '(("token" . "a=b==") ("q" . "%20+\"x\"")))
+        "a value is taken as it is")
+    (ok (equal (pairs "  a = 1 ;b=2;  c=  ")
+               '(("a" . "1") ("b" . "2") ("c" . "")))
+        "spaces around pairs, names and values")
+    (ok (equal (pairs ";; a=1; broken; =2;   ; b=3;")
+               '(("a" . "1") ("b" . "3")))
+        "empty and broken pairs are skipped")
+    (ok (null (parse-cookie-header ""))))
+  (let ((header "a=1; b=x=y; a=3"))
+    (ok (equal (write-cookie-header (parse-cookie-header header)) header)
+        "write-cookie-header writes the same header back")))
 
 (deftest match-cookie-path
   (ok (match-cookie-path "/" "/"))

@@ -9,6 +9,7 @@ Key features include:
 - Create `cookie` struct instances with `make-cookie` and the following properties: `name`, `value`, `path`, `domain`, `origin-host`, `expires`, `max-age`, `same-site`, `partitioned`, `secure-p`, `httponly-p`. The `creation-timestamp` attribute is set automatically at creation time.
 - Compare cookies with `cookie=` and `cookie-equal`.
 - Convert `Set-Cookie` header string into `cookie` instance with `parse-set-cookie-headers`.
+- Convert a request `Cookie` header string into `cookie` instances with `parse-cookie-header`.
 - Serialize `cookie` instances into header strings with `write-cookie-header` and `write-set-cookie-header`.
 - Create `cookie-jar` struct instances with `make-cookie-jar` which allows managing of multiple cookies. You can add multiple cookies to a cookie-jar with `merge-cookies`, or match cookies of certain `host` and `path` with `cookie-jar-host-cookies`.
 - Sanity check for cookie attributes in `make-cookie`, `parse-set-cookie-header`, `write-set-cookie-header`. Can be turned off by setting `*sanity-check*` or `sanity-check` parameter (in `make-cookie` and `parse-set-cookie-header`) to `nil`.
@@ -44,6 +45,17 @@ Key features include:
 (cl-cookie:write-set-cookie-header *cookie*)
 ;=> "SID=31d4d96e407aad42; Expires=Fri, 25 Jan 2002 19:22:06 GMT; Max-Age=3600;
      Path=/api/; Domain=.example.com; SameSite=Strict; Partitioned; Secure; HttpOnly"
+```
+
+### parse-cookie-header (string)
+
+Parses the value of a request `Cookie` header into a list of `cookie` instances which have only a name and a value.
+Order and duplicate names are kept. Values are not decoded. A pair without `=` or with an empty name is skipped.
+
+```common-lisp
+(cl-cookie:write-cookie-header
+  (cl-cookie:parse-cookie-header "SID=31d4d96e; lang=en-US"))
+;=> "SID=31d4d96e; lang=en-US"
 ```
 
 ### Sanity Check
