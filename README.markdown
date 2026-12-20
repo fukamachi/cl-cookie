@@ -42,7 +42,7 @@ Key features include:
 
 ```common-lisp
 (cl-cookie:write-set-cookie-header *cookie*)
-;=> "SID=31d4d96e407aad42; Expires=Fri, 25 Jan 2002 19:22:06 GMT; Max-age=3600;
+;=> "SID=31d4d96e407aad42; Expires=Fri, 25 Jan 2002 19:22:06 GMT; Max-Age=3600;
      Path=/api/; Domain=.example.com; SameSite=Strict; Partitioned; Secure; HttpOnly"
 ```
 
