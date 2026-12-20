@@ -160,9 +160,10 @@
   "Check if cookie is expired, whereas max-age has priority over expires."
   (if-let (max-age
 	   (cookie-max-age cookie))
-    (< (+ max-age
-	  (cookie-creation-timestamp cookie))
-       (get-universal-time))
+    (or (<= max-age 0)
+        (< (+ max-age
+              (cookie-creation-timestamp cookie))
+           (get-universal-time)))
     (when-let (expires
 	       (cookie-expires cookie))
       (< expires (get-universal-time)))))
@@ -228,7 +229,7 @@
                (format-timestring s (universal-to-timestamp universal-time)
                                   :format +set-cookie-date-format+ :timezone +gmt-zone+))))
     (format stream
-            "~@[~A~]=~@[~A~]~@[; Expires=~A~]~@[; Max-age=~A~]~@[; Path=~A~]~@[; Domain=~A~]~@[; SameSite=~A~]~:[~;; Partitioned~]~:[~;; Secure~]~:[~;; HttpOnly~]"
+            "~@[~A~]=~@[~A~]~@[; Expires=~A~]~@[; Max-Age=~A~]~@[; Path=~A~]~@[; Domain=~A~]~@[; SameSite=~A~]~:[~;; Partitioned~]~:[~;; Secure~]~:[~;; HttpOnly~]"
             (cookie-name cookie)
             (cookie-value cookie)
             (format-cookie-date (cookie-expires cookie) stream)

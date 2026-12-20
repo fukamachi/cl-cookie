@@ -222,7 +222,7 @@
 	       "SID=31d4d96e407aad42; Expires=Fri, 25 Jan 2002 19:22:06 GMT")
       "name, value, and expires")
   (ok (string= (write-set-cookie-header (make-cookie :name "SID" :value "31d4d96e407aad42" :max-age 3600 :same-site "Strict" :secure-p t :partitioned t))
-	       "SID=31d4d96e407aad42; Max-age=3600; SameSite=Strict; Partitioned; Secure")
+	       "SID=31d4d96e407aad42; Max-Age=3600; SameSite=Strict; Partitioned; Secure")
       "max-age, same-site, partitioned, secure")
   (ok (string= (write-set-cookie-header (make-cookie :name "adsg"))
 	       "adsg="))
@@ -234,11 +234,11 @@
   (ok (signals (write-set-cookie-header (make-cookie :name "SID" :value "31d4d96e407aad42" :max-age 3600 :same-site "Strict" :partitioned t))
 	  (quote invalid-cookie)))
   (ok (string= (write-set-cookie-header (make-cookie :name "SID" :value "31d4d96e407aad42" :max-age 3600 :same-site "Strict" :partitioned t :sanity-check nil))
-	       "SID=31d4d96e407aad42; Max-age=3600; SameSite=Strict; Partitioned")
+	       "SID=31d4d96e407aad42; Max-Age=3600; SameSite=Strict; Partitioned")
       "max-age, same-site, partitioned, secure, no sanity-check")
   (ok (let ((*sanity-check* nil))
 	(string= (write-set-cookie-header (make-cookie :name "SID" :value "31d4d96e407aad42" :max-age 3600 :same-site "Strict" :partitioned t))
-		 "SID=31d4d96e407aad42; Max-age=3600; SameSite=Strict; Partitioned"))
+		 "SID=31d4d96e407aad42; Max-Age=3600; SameSite=Strict; Partitioned"))
       "max-age, same-site, partitioned, secure, no sanity-check")
   (ok (string= (write-set-cookie-header (make-cookie :name "SID" :value "31d4d96e407aad42" :expires (encode-universal-time 6 22 19 25 1 2002 0)
 						     :secure-p t :httponly-p t))
@@ -264,5 +264,10 @@
   (ng (expired-cookie-p
        (make-cookie :name "SID" :value "31d4d96e407aad42" :expires (encode-universal-time 6 22 19 25 1 2300 0) :max-age 10000000
 		    :secure-p t :httponly-p t)))
-  (ng (expired-cookie-p (make-cookie :name "SID" :value "31d4d96e407aad42"))))
+  (ng (expired-cookie-p (make-cookie :name "SID" :value "31d4d96e407aad42")))
+  ;; The creation time is in the future, so no tick of the clock can expire these.
+  (dolist (max-age '(0 -1))
+    (ok (expired-cookie-p
+         (cl-cookie::%make-cookie :name "SID" :value "x" :max-age max-age
+                                  :creation-timestamp (+ (get-universal-time) 60))))))
 
