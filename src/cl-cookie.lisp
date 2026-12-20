@@ -60,7 +60,9 @@
            #:make-cookie-jar
            #:cookie-jar-cookies
            #:cookie-jar-host-cookies
-           #:merge-cookies))
+           #:merge-cookies
+           #:expired-cookie-p
+           #:delete-old-cookies))
 (in-package #:cl-cookie)
 
 (defvar *sanity-check* t)
@@ -170,6 +172,7 @@
       (< expires (get-universal-time)))))
 
 (defun delete-old-cookies (cookie-jar)
+  "Remove expired cookies from COOKIE-JAR, modifying it, and return the remaining ones."
   (setf (cookie-jar-cookies cookie-jar)
         (delete-if #'expired-cookie-p
                    (cookie-jar-cookies cookie-jar))))

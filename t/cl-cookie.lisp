@@ -7,7 +7,6 @@
 		#:parse-timestring)
   (:import-from #:cl-cookie
                 #:parse-cookie-header
-		#:expired-cookie-p
                 #:parse-cookie-date
                 #:match-cookie-path
                 #:match-cookie))
@@ -297,3 +296,11 @@
          (cl-cookie::%make-cookie :name "SID" :value "x" :max-age max-age
                                   :creation-timestamp (+ (get-universal-time) 60))))))
 
+(deftest delete-old-cookies
+  (let ((jar (cl-cookie:make-cookie-jar
+              :cookies (list (cl-cookie:make-cookie :name "old" :value "1" :max-age 0)
+                             (cl-cookie:make-cookie :name "new" :value "2")))))
+    (ok (cl-cookie:expired-cookie-p (first (cl-cookie:cookie-jar-cookies jar))))
+    (cl-cookie:delete-old-cookies jar)
+    (ok (equal (mapcar #'cl-cookie:cookie-name (cl-cookie:cookie-jar-cookies jar))
+               '("new")))))

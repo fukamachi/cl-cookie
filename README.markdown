@@ -190,6 +190,14 @@ you can either supply parameter `sanity-check` with `nil`, or set
 ;                        :PARTITIONED NIL :SECURE-P NIL :HTTPONLY-P NIL :CREATION-TIMESTAMP 3921566005))
 ```
 
+### expired-cookie-p (cookie)
+
+Returns true if `cookie` has expired. `Max-Age` takes priority over `Expires`, and a cookie with neither never expires.
+
+### delete-old-cookies (cookie-jar)
+
+Removes the expired cookies from `cookie-jar`, modifying it, and returns the remaining ones.
+
 ## See also
 
 - [RFC 6265](http://tools.ietf.org/html/rfc6265)
